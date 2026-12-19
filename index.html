@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Invoice extractor</title>
+  <style>
+    :root { color-scheme: light; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      margin: 0; padding: 32px; background: #f6f7f9; color: #1c1f23;
+    }
+    main { max-width: 760px; margin: 0 auto; }
+    h1 { font-size: 22px; margin: 0 0 4px; }
+    p.lead { margin: 0 0 24px; color: #5b6270; font-size: 14px; }
+    .drop {
+      border: 2px dashed #b9c0cc; border-radius: 10px; padding: 36px;
+      text-align: center; background: #fff; cursor: pointer; transition: border-color .15s;
+    }
+    .drop.active { border-color: #2f6fed; background: #f2f6ff; }
+    .drop strong { display: block; margin-bottom: 6px; }
+    .drop span { color: #6b7280; font-size: 13px; }
+    textarea {
+      width: 100%; min-height: 110px; margin-top: 16px; padding: 12px;
+      border: 1px solid #d6dbe4; border-radius: 8px; font-family: ui-monospace, monospace;
+      font-size: 12px; box-sizing: border-box; background: #fff;
+    }
+    button {
+      margin-top: 12px; padding: 9px 18px; border: 0; border-radius: 8px;
+      background: #2f6fed; color: #fff; font-size: 14px; cursor: pointer;
+    }
+    button:disabled { background: #9db4e8; cursor: default; }
+    section { margin-top: 28px; background: #fff; border: 1px solid #e3e7ee;
+      border-radius: 10px; padding: 20px; display: none; }
+    section.visible { display: block; }
+    dl { display: grid; grid-template-columns: 140px 1fr; gap: 8px 16px; margin: 0; font-size: 14px; }
+    dt { color: #6b7280; }
+    dd { margin: 0; font-weight: 500; }
+    table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 14px; }
+    th, td { text-align: left; padding: 6px 0; border-bottom: 1px solid #eef1f5; }
+    th { color: #6b7280; font-weight: 500; }
+    td.amount { text-align: right; font-variant-numeric: tabular-nums; }
+    .warnings { margin: 16px 0 0; padding: 12px 16px; background: #fff6e5;
+      border: 1px solid #f2d9a8; border-radius: 8px; font-size: 13px; }
+    .error { margin-top: 16px; color: #b42318; font-size: 14px; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Invoice extractor</h1>
+  <p class="lead">Drop an invoice scan to pull out the vendor, date, line items and total. Amounts and dates are read in English (Western) numerals.</p>
+
+  <div class="drop" id="drop">
+    <strong>Drop an image here</strong>
+    <span>PNG or JPG, or click to choose a file</span>
+    <input type="file" id="file" accept="image/*" hidden />
+  </div>
+
+  <textarea id="text" placeholder="Or paste invoice text here and press Extract"></textarea>
+  <button id="run">Extract</button>
+  <div class="error" id="error"></div>
+
+  <section id="result">
+    <dl>
+      <dt>Vendor</dt><dd id="vendor"></dd>
+      <dt>Date</dt><dd id="date"></dd>
+      <dt>Currency</dt><dd id="currency"></dd>
+      <dt>Total</dt><dd id="total"></dd>
+    </dl>
+    <table>
+      <thead><tr><th>Line item</th><th class="amount">Amount</th></tr></thead>
+      <tbody id="items"></tbody>
+    </table>
+    <div class="warnings" id="warnings" hidden></div>
+  </section>
+</main>
+
+<script>
+const drop = document.getElementById('drop');
+const fileInput = document.getElementById('file');
+const textInput = document.getElementById('text');
+const runButton = document.getElementById('run');
+const errorBox = document.getElementById('error');
+const result = document.getElementById('result');
+let chosenFile = null;
+
+drop.addEventListener('click', () => fileInput.click());
+drop.addEventListener('dragover', (event) => { event.preventDefault(); drop.classList.add('active'); });
+drop.addEventListener('dragleave', () => drop.classList.remove('active'));
+drop.addEventListener('drop', (event) => {
+  event.preventDefault();
+  drop.classList.remove('active');
+  if (event.dataTransfer.files.length) {
+    chosenFile = event.dataTransfer.files[0];
+    drop.querySelector('strong').textContent = chosenFile.name;
+  }
+});
+fileInput.addEventListener('change', () => {
+  if (fileInput.files.length) {
+    chosenFile = fileInput.files[0];
+    drop.querySelector('strong').textContent = chosenFile.name;
+  }
+});
+
+function show(value) { return value === null || value === undefined || value === '' ? 'not found' : value; }
+
+runButton.addEventListener('click', async () => {
+  errorBox.textContent = '';
+  const form = new FormData();
+  if (chosenFile) form.append('file', chosenFile);
+  else if (textInput.value.trim()) form.append('text', textInput.value);
+  else { errorBox.textContent = 'Choose an image or paste some text first.'; return; }
+
+  runButton.disabled = true;
+  try {
+    const response = await fetch('/extract', { method: 'POST', body: form });
+    const body = await response.json();
+    if (!response.ok) throw new Error(body.detail || 'request failed');
+    const invoice = body.invoice;
+    document.getElementById('vendor').textContent = show(invoice.vendor);
+    document.getElementById('date').textContent = show(invoice.date);
+    document.getElementById('currency').textContent = show(invoice.currency);
+    document.getElementById('total').textContent =
+      invoice.total === null ? 'not found' : invoice.total.toFixed(2);
+    const items = document.getElementById('items');
+    items.innerHTML = '';
+    for (const item of invoice.line_items) {
+      const row = document.createElement('tr');
+      row.innerHTML = `<td></td><td class="amount">${item.amount.toFixed(2)}</td>`;
+      row.firstChild.textContent = item.description;
+      items.appendChild(row);
+    }
+    const warnings = document.getElementById('warnings');
+    warnings.hidden = invoice.warnings.length === 0;
+    warnings.innerHTML = invoice.warnings.map((text) => `<div>${text}</div>`).join('');
+    result.classList.add('visible');
+  } catch (error) {
+    errorBox.textContent = error.message;
+  } finally {
+    runButton.disabled = false;
+  }
+});
+</script>
+</body>
+</html>

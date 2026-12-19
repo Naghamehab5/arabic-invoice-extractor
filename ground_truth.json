@@ -1,0 +1,148 @@
+[
+  {
+    "file": "invoice_000.png",
+    "vendor": "Cairo Print House",
+    "date": "2025-09-17",
+    "currency": "USD",
+    "total": 830.49,
+    "line_items": [
+      {
+        "description": "Filter papers",
+        "amount": 33.46
+      },
+      {
+        "description": "Coffee beans 1kg",
+        "amount": 442.18
+      },
+      {
+        "description": "Envelopes pack of 50",
+        "amount": 51.68
+      },
+      {
+        "description": "Desk organiser",
+        "amount": 201.18
+      }
+    ]
+  },
+  {
+    "file": "invoice_001.png",
+    "vendor": "Cairo Print House",
+    "date": "2026-02-27",
+    "currency": "USD",
+    "total": 826.24,
+    "line_items": [
+      {
+        "description": "Desk organiser",
+        "amount": 166.47
+      },
+      {
+        "description": "Printer service visit",
+        "amount": 345.98
+      },
+      {
+        "description": "Stapler heavy duty",
+        "amount": 172.58
+      },
+      {
+        "description": "Filter papers",
+        "amount": 39.74
+      }
+    ]
+  },
+  {
+    "file": "invoice_002.png",
+    "vendor": "Cairo Print House",
+    "date": "2025-08-10",
+    "currency": "USD",
+    "total": 267.17,
+    "line_items": [
+      {
+        "description": "Filter papers",
+        "amount": 37.19
+      },
+      {
+        "description": "Whiteboard marker pack",
+        "amount": 62.9
+      },
+      {
+        "description": "A4 paper ream",
+        "amount": 96.67
+      },
+      {
+        "description": "Envelopes pack of 50",
+        "amount": 37.6
+      }
+    ]
+  },
+  {
+    "file": "invoice_003.png",
+    "vendor": "Maadi Coffee Roasters",
+    "date": "2026-05-17",
+    "currency": "USD",
+    "total": 619.2,
+    "line_items": [
+      {
+        "description": "Coffee beans 1kg",
+        "amount": 378.12
+      },
+      {
+        "description": "Filter papers",
+        "amount": 38.68
+      },
+      {
+        "description": "A4 paper ream",
+        "amount": 126.36
+      }
+    ]
+  },
+  {
+    "file": "invoice_004.png",
+    "vendor": "Nour Stationery",
+    "date": "2025-08-05",
+    "currency": "USD",
+    "total": 799.14,
+    "line_items": [
+      {
+        "description": "Desk organiser",
+        "amount": 188.3
+      },
+      {
+        "description": "Filter papers",
+        "amount": 44.95
+      },
+      {
+        "description": "Whiteboard marker pack",
+        "amount": 72.5
+      },
+      {
+        "description": "Coffee beans 1kg",
+        "amount": 395.25
+      }
+    ]
+  },
+  {
+    "file": "invoice_005.png",
+    "vendor": "Alexandria Paper Trading",
+    "date": "2025-01-01",
+    "currency": "USD",
+    "total": 754.67,
+    "line_items": [
+      {
+        "description": "Desk organiser",
+        "amount": 263.62
+      },
+      {
+        "description": "Coffee beans 1kg",
+        "amount": 302.43
+      },
+      {
+        "description": "Filter papers",
+        "amount": 31.11
+      },
+      {
+        "description": "Blue ballpoint pen box",
+        "amount": 64.83
+      }
+    ]
+  }
+]
